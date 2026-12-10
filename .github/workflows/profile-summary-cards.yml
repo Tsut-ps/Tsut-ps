@@ -1,8 +1,9 @@
 name: GitHub-Profile-Summary-Cards
 
 on:
-  schedule: # execute every 24 hours
-    - cron: "* */24 * * *"
+  schedule:
+    # 1日1回、0:00 UTC（日本時間 9:00）に実行する
+    - cron: "0 0 * * *"
   workflow_dispatch:
 
 jobs:
@@ -10,20 +11,20 @@ jobs:
     runs-on: ubuntu-latest
     name: generate-github-profile-summary-cards
     permissions:
+      # 生成したカードをこのリポジトリに push するため
       contents: write
 
     steps:
-      - uses: actions/checkout@v3
-      - uses: vn7n24fzkq/github-profile-summary-cards@release
-        env: # default use ${{ secrets.SUMMARY_GITHUB_TOKEN }}, you should replace with your personal access token
+      # push は checkout が保存した GITHUB_TOKEN で行われる
+      - uses: actions/checkout@v7
+      # 第三者の Action はタグではなくコミット SHA で固定する（後から中身を差し替えられないように）
+      - uses: vn7n24fzkq/github-profile-summary-cards@7022eb6bd48de38b092f54110a8ff8185f2ac4a1 # v0.13.0
+        env:
+          # カードのデータ取得だけに使う、読み取り専用のトークン
           GITHUB_TOKEN: ${{ secrets.SUMMARY_CARDS_TOKEN }}
         with:
           USERNAME: ${{ github.repository_owner }}
-          # BRANCH_NAME is optional, default to main, branch name to push cards
           BRANCH_NAME: "main"
-          # UTC_OFFSET is optional, default to zero
-          UTC_OFFSET: 8 
-          # EXCLUDE is an optional comma seperated list of languages to exclude, defaults to ""
+          TIME_ZONE: "Asia/Tokyo"
           EXCLUDE: ""
-          # AUTO_PUSH is optional, a boolean variable default to true, whether automatically push generated files to desired branch 
           AUTO_PUSH: true
